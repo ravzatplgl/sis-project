@@ -37,8 +37,11 @@ Log out and back in (or run `newgrp docker`) so Docker works without `sudo`.
 
 ## Quick start
 
-    ./scripts/start.sh   # creates network and volume, starts PostgreSQL, builds and runs the app
-    ./scripts/stop.sh    # removes containers and network (the volume is kept)
+    ./scripts/start.sh        # creates network and volume, starts PostgreSQL, builds and runs the app
+    ./scripts/status.sh       # shows container, network, volume and database status
+    ./scripts/stop.sh         # removes containers and network (the volume is kept)
+    ./scripts/reset.sh        # removes containers, network AND the volume (all data is deleted)
+    ./scripts/push.sh v1.0    # builds the image and pushes v1.0 and latest to Docker Hub
 
 `start.sh` copies `.env.example` to `.env` on first run. Edit `.env` to change credentials. `.env` is gitignored.
 
@@ -46,9 +49,13 @@ Log out and back in (or run `newgrp docker`) so Docker works without `sudo`.
 
 Application image: https://hub.docker.com/r/ravzatplgl/sis-project-app
 
+    docker pull ravzatplgl/sis-project-app:latest
+
 ## Project status
 
 Week 1: repository, environment, Dockerfile and script skeletons.
+
+Week 2: status.sh, reset.sh and push.sh scripts, .env configuration, first image pushed to Docker Hub (v0.1).
 
 ## Author
 
