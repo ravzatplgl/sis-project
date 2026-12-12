@@ -40,3 +40,35 @@ pqxx::connection& Database::connection() {
     }
     return *conn_;
 }
+
+void Database::add_student(const Student& student) {
+    try {
+        pqxx::work txn(connection());
+        txn.exec_params(
+            "INSERT INTO students (id, name, surname, department, email) "
+            "VALUES ($1, $2, $3, $4, $5)",
+            student.id, student.name, student.surname,
+            student.department, student.email);
+        txn.commit();
+    } catch (const pqxx::unique_violation&) {
+        throw std::runtime_error(
+            "A student with this ID or email already exists");
+    }
+}
+
+std::vector<Student> Database::list_students() {
+    pqxx::work txn(connection());
+    pqxx::result rows = txn.exec(
+        "SELECT id, name, surname, department, email "
+        "FROM students ORDER BY id");
+
+    std::vector<Student> students;
+    for (const auto& row : rows) {
+        students.push_back({row["id"].as<int>(),
+                            row["name"].as<std::string>(),
+                            row["surname"].as<std::string>(),
+                            row["department"].as<std::string>(),
+                            row["email"].as<std::string>()});
+    }
+    return students;
+}
