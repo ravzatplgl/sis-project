@@ -2,6 +2,7 @@
 #define DATABASE_H
 
 #include <pqxx/pqxx>
+#include <map>
 #include <memory>
 #include <string>
 #include <vector>
@@ -18,6 +19,8 @@ public:
 
     void add_student(const Student& student);
     std::vector<Student> list_students();
+    void update_student(int id, const std::map<std::string, std::string>& fields);
+    void delete_student(int id);
 
 private:
     std::string build_connection_string() const;
