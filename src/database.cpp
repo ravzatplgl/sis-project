@@ -1,6 +1,7 @@
 #include "database.h"
 
 #include <cstdlib>
+#include <set>
 #include <stdexcept>
 
 Database::Database() = default;
@@ -71,4 +72,42 @@ std::vector<Student> Database::list_students() {
                             row["email"].as<std::string>()});
     }
     return students;
+}
+
+void Database::update_student(
+    int id, const std::map<std::string, std::string>& fields) {
+    static const std::set<std::string> allowed = {"name", "surname",
+                                                  "department", "email"};
+    if (fields.empty()) {
+        throw std::runtime_error("Nothing to update");
+    }
+
+    try {
+        pqxx::work txn(connection());
+        for (const auto& field : fields) {
+            if (allowed.count(field.first) == 0) {
+                throw std::runtime_error("Unknown field: " + field.first);
+            }
+            pqxx::result result = txn.exec_params(
+                "UPDATE students SET " + field.first +
+                    " = $1 WHERE id = $2",
+                field.second, id);
+            if (result.affected_rows() == 0) {
+                throw std::runtime_error("Student not found");
+            }
+        }
+        txn.commit();
+    } catch (const pqxx::unique_violation&) {
+        throw std::runtime_error("This email is already used by another student");
+    }
+}
+
+void Database::delete_student(int id) {
+    pqxx::work txn(connection());
+    pqxx::result result =
+        txn.exec_params("DELETE FROM students WHERE id = $1", id);
+    if (result.affected_rows() == 0) {
+        throw std::runtime_error("Student not found");
+    }
+    txn.commit();
 }

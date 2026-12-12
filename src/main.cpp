@@ -11,7 +11,10 @@ void print_usage() {
     std::cout << "Usage:\n"
               << "  sis add --id <id> --name <name> --surname <surname> "
                  "--dept <department> --email <email>\n"
-              << "  sis list\n";
+              << "  sis list\n"
+              << "  sis update --id <id> [--name <name>] [--surname <surname>] "
+                 "[--dept <department>] [--email <email>]\n"
+              << "  sis delete --id <id>\n";
 }
 
 std::map<std::string, std::string> parse_options(int argc, char* argv[]) {
@@ -20,6 +23,21 @@ std::map<std::string, std::string> parse_options(int argc, char* argv[]) {
         options[argv[i]] = argv[i + 1];
     }
     return options;
+}
+
+bool read_id(const std::map<std::string, std::string>& options, int& id) {
+    auto it = options.find("--id");
+    if (it == options.end()) {
+        std::cerr << "Error: missing option --id\n";
+        return false;
+    }
+    try {
+        id = std::stoi(it->second);
+    } catch (const std::exception&) {
+        std::cerr << "Error: --id must be a number\n";
+        return false;
+    }
+    return true;
 }
 
 int run_add(Database& db, int argc, char* argv[]) {
@@ -32,10 +50,7 @@ int run_add(Database& db, int argc, char* argv[]) {
     }
 
     Student student;
-    try {
-        student.id = std::stoi(options["--id"]);
-    } catch (const std::exception&) {
-        std::cerr << "Error: --id must be a number\n";
+    if (!read_id(options, student.id)) {
         return 1;
     }
     student.name = options["--name"];
@@ -61,6 +76,43 @@ int run_list(Database& db) {
     return 0;
 }
 
+int run_update(Database& db, int argc, char* argv[]) {
+    auto options = parse_options(argc, argv);
+    int id = 0;
+    if (!read_id(options, id)) {
+        return 1;
+    }
+
+    std::map<std::string, std::string> fields;
+    const std::map<std::string, std::string> columns = {
+        {"--name", "name"},
+        {"--surname", "surname"},
+        {"--dept", "department"},
+        {"--email", "email"}};
+    for (const auto& column : columns) {
+        auto it = options.find(column.first);
+        if (it != options.end()) {
+            fields[column.second] = it->second;
+        }
+    }
+
+    db.update_student(id, fields);
+    std::cout << "Student " << id << " updated.\n";
+    return 0;
+}
+
+int run_delete(Database& db, int argc, char* argv[]) {
+    auto options = parse_options(argc, argv);
+    int id = 0;
+    if (!read_id(options, id)) {
+        return 1;
+    }
+
+    db.delete_student(id);
+    std::cout << "Student " << id << " deleted.\n";
+    return 0;
+}
+
 }  // namespace
 
 int main(int argc, char* argv[]) {
@@ -80,6 +132,12 @@ int main(int argc, char* argv[]) {
         }
         if (command == "list") {
             return run_list(db);
+        }
+        if (command == "update") {
+            return run_update(db, argc, argv);
+        }
+        if (command == "delete") {
+            return run_delete(db, argc, argv);
         }
         std::cerr << "Error: unknown command '" << command << "'\n";
         print_usage();
