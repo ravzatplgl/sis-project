@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ENV_FILE="${ROOT_DIR}/.env"
+
+if [[ ! -f "${ENV_FILE}" ]]; then
+    ENV_FILE="${ROOT_DIR}/.env.example"
+fi
+
+# shellcheck source=/dev/null
+source "${ENV_FILE}"
+
+exec docker run --rm \
+    --network "${NETWORK_NAME}" \
+    --env-file "${ENV_FILE}" \
+    "${APP_IMAGE}:dev" "$@"

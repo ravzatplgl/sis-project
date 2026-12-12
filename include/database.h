@@ -4,6 +4,9 @@
 #include <pqxx/pqxx>
 #include <memory>
 #include <string>
+#include <vector>
+
+#include "student.h"
 
 class Database {
 public:
@@ -12,6 +15,9 @@ public:
     void connect();
     void create_schema();
     pqxx::connection& connection();
+
+    void add_student(const Student& student);
+    std::vector<Student> list_students();
 
 private:
     std::string build_connection_string() const;
