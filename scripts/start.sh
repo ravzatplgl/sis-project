@@ -59,4 +59,4 @@ docker rm -f "${APP_CONTAINER}" >/dev/null 2>&1 || true
 docker run --rm --name "${APP_CONTAINER}" \
     --network "${NETWORK_NAME}" \
     --env-file "${ENV_FILE}" \
-    "${APP_IMAGE}:dev"
+    "${APP_IMAGE}:dev" list
