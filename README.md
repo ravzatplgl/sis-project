@@ -60,3 +60,8 @@ Week 2: status.sh, reset.sh and push.sh scripts, .env configuration, first image
 ## Author
 
 Ravza Topaloglu
+
+## Documentation
+
+- [INSTALL.md](INSTALL.md): installation and setup
+- [MANUAL.md](MANUAL.md): user manual with all commands
