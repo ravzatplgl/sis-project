@@ -4,6 +4,8 @@
 #include <string>
 
 #include "database.h"
+#include "logger.h"
+#include "validation.h"
 
 namespace {
 
@@ -58,7 +60,9 @@ int run_add(Database& db, int argc, char* argv[]) {
     student.department = options["--dept"];
     student.email = options["--email"];
 
+    validation::validate_student(student);
     db.add_student(student);
+    logger::info("Added student " + std::to_string(student.id));
     std::cout << "Student " << student.id << " added.\n";
     return 0;
 }
@@ -96,7 +100,9 @@ int run_update(Database& db, int argc, char* argv[]) {
         }
     }
 
+    validation::validate_update(id, fields);
     db.update_student(id, fields);
+    logger::info("Updated student " + std::to_string(id));
     std::cout << "Student " << id << " updated.\n";
     return 0;
 }
@@ -109,6 +115,7 @@ int run_delete(Database& db, int argc, char* argv[]) {
     }
 
     db.delete_student(id);
+    logger::info("Deleted student " + std::to_string(id));
     std::cout << "Student " << id << " deleted.\n";
     return 0;
 }
@@ -144,6 +151,7 @@ int main(int argc, char* argv[]) {
         return 1;
     } catch (const std::exception& e) {
         std::cerr << "Error: " << e.what() << "\n";
+        logger::error(e.what());
         return 1;
     }
 }

@@ -4,6 +4,6 @@ project(sis CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-add_executable(sis src/main.cpp src/database.cpp)
+add_executable(sis src/main.cpp src/database.cpp src/validation.cpp src/logger.cpp)
 target_include_directories(sis PRIVATE include)
 target_link_libraries(sis PRIVATE pqxx pq)
